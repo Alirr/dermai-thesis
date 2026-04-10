@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DermAI • Thesis 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+        :root { --neon: #00f7ff; }
+        body { font-family: 'Inter', sans-serif; }
+        .logo-font { font-family: 'Space Grotesk', sans-serif; }
+        .hero-bg { background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 100%); }
+        .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); }
+        .neon-text { text-shadow: 0 0 20px var(--neon); }
+        .upload-zone { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .upload-zone.dragover { border-color: #00f7ff; box-shadow: 0 0 40px rgba(0, 247, 255, 0.5); transform: scale(1.03); }
+        .result-bar { transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    </style>
+</head>
+<body class="bg-[#0a0a2e] text-white">
+    <nav class="fixed top-0 w-full z-50 glass border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-8 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#00f7ff] text-[#0a0a2e] rounded-2xl flex items-center justify-center text-3xl">🧬</div>
+                <h1 class="logo-font text-4xl tracking-tighter neon-text">DermAI</h1>
+                <span class="text-xs font-medium bg-white/10 px-4 py-1 rounded-3xl">THESIS 2026</span>
+            </div>
+            <div class="hidden md:flex gap-10 text-lg">
+                <a href="#demo" class="hover:text-[#00f7ff]">Live Demo</a>
+                <a href="#models" class="hover:text-[#00f7ff]">Models</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-bg pt-32 pb-24">
+        <div class="max-w-7xl mx-auto px-8 grid md:grid-cols-2 gap-16 items-center">
+            <div>
+                <div class="inline-flex items-center gap-3 bg-white/10 px-6 py-3 rounded-3xl text-sm mb-8">
+                    <div class="w-3 h-3 bg-[#00f7ff] rounded-full animate-pulse"></div>
+                    LIVE • SWIN-V2 MODEL
+                </div>
+                <h1 class="text-7xl font-bold logo-font tracking-tighter leading-none neon-text">
+                    Early Skin Cancer<br>Detection with<br><span class="text-[#00f7ff]">AI Precision</span>
+                </h1>
+                <p class="mt-8 text-xl text-white/70 max-w-lg">
+                    My final-year thesis: Swin-V2 model.<br>
+                    92.91% test accuracy on HAM10000 dataset.
+                </p>
+                <button onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})"
+                        class="mt-12 px-10 py-5 bg-[#00f7ff] hover:bg-white text-[#0a0a2e] font-semibold rounded-3xl text-xl flex items-center gap-4">
+                    <i class="fa-solid fa-flask"></i> TEST MODEL NOW
+                </button>
+            </div>
+            <div class="relative">
+                <div class="glass rounded-3xl p-8 shadow-2xl">
+                    <img src="https://picsum.photos/id/1015/800/600" class="rounded-2xl w-full" id="hero-preview">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="demo" class="py-24 bg-[#111133]">
+        <div class="max-w-5xl mx-auto px-8">
+            <h2 class="text-5xl font-bold logo-font text-center neon-text mb-4">Live Model Inference</h2>
+            <p class="text-center text-white/60 text-lg">Upload a dermoscopic image → real Swin-V2 prediction</p>
+            
+            <div class="grid lg:grid-cols-2 gap-10 mt-16">
+                <div class="glass rounded-3xl p-10">
+                    <div id="upload-zone" class="upload-zone border-2 border-dashed border-white/30 rounded-3xl h-96 flex flex-col items-center justify-center cursor-pointer">
+                        <input type="file" id="image-upload" accept="image/*" class="hidden">
+                        <i class="fa-solid fa-cloud-upload text-7xl text-[#00f7ff] mb-6"></i>
+                        <p class="text-2xl">Drop image here</p>
+                        <p class="text-white/50 mt-2">JPG • PNG • 256×256 recommended</p>
+                    </div>
+                    <button onclick="runInference()" id="analyze-btn"
+                            class="mt-8 w-full py-6 text-xl font-semibold bg-[#00f7ff] text-[#0a0a2e] rounded-3xl flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-brain"></i> RUN SWIN-V2 INFERENCE
+                    </button>
+                </div>
+
+                <div id="results" class="glass rounded-3xl p-10 hidden">
+                    <div class="flex justify-between mb-8">
+                        <h3 class="text-3xl font-semibold">Prediction</h3>
+                        <button onclick="resetDemo()" class="text-[#00f7ff] hover:underline">Test another</button>
+                    </div>
+                    <img id="preview-result" class="w-full rounded-2xl mb-8" alt="preview">
+                    <div id="top-result" class="text-5xl font-bold mb-2"></div>
+                    <div id="confidence-gauge" class="relative h-4 bg-white/10 rounded-3xl overflow-hidden mb-8">
+                        <div id="confidence-bar" class="result-bar h-full bg-gradient-to-r from-[#00f7ff] to-cyan-300"></div>
+                    </div>
+                    <div id="prob-bars" class="space-y-6"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="models" class="py-24 bg-white text-[#0a0a2e]">
+        <div class="max-w-7xl mx-auto px-8">
+            <h2 class="text-5xl font-bold logo-font text-center mb-16">My Trained Models</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass bg-[#0a0a2e] text-white p-8 rounded-3xl">
+                    <h3 class="text-2xl font-semibold">Swin-V2 Base</h3>
+                    <div class="text-7xl font-bold text-[#00f7ff] mt-4">92.91%</div>
+                    <p class="text-white/70">Test Accuracy (Best)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        let currentImage = null;
+        let previewUrl = null;
+
+        const uploadZone = document.getElementById('upload-zone');
+        const fileInput = document.getElementById('image-upload');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFile);
+
+        uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', e => {
+            e.preventDefault(); uploadZone.classList.remove('dragover'); handleFile(e);
+        });
+
+        function handleFile(e) {
+            const file = e.target.files ? e.target.files[0] : e.dataTransfer.files[0];
+            if (!file) return;
+            currentImage = file;
+            previewUrl = URL.createObjectURL(file);
+            const img = document.createElement('img');
+            img.src = previewUrl;
+            img.className = "max-h-80 rounded-2xl mx-auto";
+            uploadZone.innerHTML = '';
+            uploadZone.appendChild(img);
+        }
+
+        async function runInference() {
+            if (!currentImage) return alert("Upload an image first");
+            const btn = document.getElementById('analyze-btn');
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> RUNNING...`;
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('file', currentImage);
+
+            try {
+                // ←←← REPLACE WITH YOUR RENDER URL AFTER DEPLOYMENT
+                const res = await fetch('https://YOUR-BACKEND.onrender.com/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                document.getElementById('results').classList.remove('hidden');
+                document.getElementById('preview-result').src = previewUrl;
+                
+                const top = data.predictions[0];
+                document.getElementById('top-result').innerHTML = `
+                    ${top.name} 
+                    <span class="text-sm ml-4 ${top.malignant ? 'text-red-400' : 'text-emerald-400'}">${top.malignant ? 'MALIGNANT' : 'BENIGN'}</span>
+                `;
+                document.getElementById('confidence-bar').style.width = top.prob + '%';
+
+                const container = document.getElementById('prob-bars');
+                container.innerHTML = '';
+                data.predictions.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center gap-4';
+                    div.innerHTML = `
+                        <div class="flex-1">
+                            <div class="flex justify-between mb-1 text-sm">
+                                <span>${p.name}</span>
+                                <span class="font-bold">${p.prob}%</span>
+                            </div>
+                            <div class="h-3 bg-white/10 rounded-3xl overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-[#00f7ff] to-cyan-300" style="width: ${p.prob}%"></div>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            } catch (err) {
+                alert("Error connecting to backend. Make sure the backend is deployed and the URL is updated.");
+            }
+
+            btn.innerHTML = `<i class="fa-solid fa-brain"></i> RUN SWIN-V2 INFERENCE`;
+            btn.disabled = false;
+        }
+
+        function resetDemo() { location.reload(); }
+    </script>
+</body>
+</html>
